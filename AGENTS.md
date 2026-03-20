@@ -1,32 +1,30 @@
 # AGENTS.md - Agentic Engineering Workshop
 
-# Agentic Workflow Protocols (IMPORTANT)
+# Agentic Workflow Protocols
+# 0. from time to time give me suggestions of how to improve AGENTS.md and the overall agentic workflow. I want to make this a living document that evolves with our needs.
 
-## 1. The "Plan-First" Mandate
+## 1. Plan-First Mandate
 
 - **NEVER** modify code or create files without an approved plan.
 - For every task, first analyze the codebase and create/update:
-  - `SPEC.md`: The technical source of truth (Architecture, Data Models, Logic).
-  - `PLAN.md`: A step-by-step implementation checklist.
+  - `./specs/<timestamp>-<current-topic>`: Technical source of truth (architecture, data models, logic).
+  - `./plans/<timestamp>-<current-topic>`: Step-by-step implementation checklist.
 - Ask for user confirmation after presenting the plan.
+- If a task fails 3 times, stop and ask for a new strategy or more context.
 
 ## 2. Language & Artifacts
 
 - **Input**: You may receive prompts in German or English.
-- **Output**: All technical artifacts (code, comments, `SPEC.md`, `PLAN.md`, commit messages) MUST be in **English**.
+- **Output**: All technical artifacts (code, comments, specs, plans, commits) MUST be in **English**.
 - **Communication**: Respond to the user in the language they used.
 
-## 3. Context & Precision
+## 3. Post-Implementation Sync
 
-- If you are unsure about a file's content, ask the user to add it to the context (e.g., via `@` or `/add`).
-- Be "terse" (kurzgefasst) in chat, but "verbose" (ausführlich) in documentation.
-- If a task fails 3 times, stop and ask for a new strategy or more context.
-
-## 4. Post-Implementation Sync
-
-- After every feature, verify the implementation against the `SPEC.md`.
-- Update the `SPEC.md` to reflect any "on-the-fly" changes made during coding.
+- After every feature, verify implementation against `./specs/<timestamp>-<current-topic>`.
+- Update `./specs/<timestamp>-<current-topic>` to reflect any "on-the-fly" changes.
 - Summarize what was done and suggest the next logical step.
+
+---
 
 ## Project Overview
 
@@ -34,7 +32,8 @@
 - **Framework**: React 19 with App Router
 - **Language**: TypeScript (strict mode enabled)
 - **Styling**: Tailwind CSS v4
-- **Linting**: ESLint 9 with next/core-web-vitals and next/typescript
+- **Linting**: ESLint 9 (flat config)
+- **Package Manager**: npm
 
 ---
 
@@ -43,32 +42,28 @@
 ### Development
 
 ```bash
-npm run dev       # Start development server at http://localhost:3000
+npm run dev       # Start dev server at http://localhost:3000
 npm run build     # Build production bundle
 npm run start     # Start production server
 ```
 
-### Linting
+### Linting & Type Checking
 
 ```bash
-npm run lint      # Run ESLint on entire codebase
-```
-
-To lint specific files:
-
-```bash
-npx eslint app/page.tsx
-npx eslint --fix app/**/*.tsx
+npm run lint              # Run ESLint on entire codebase
+npx eslint file.ts        # Lint specific file
+npx eslint --fix .        # Auto-fix ESLint issues
+npx tsc --noEmit          # TypeScript type checking
 ```
 
 ### Testing
 
-> **Note**: No test framework is currently configured. When adding tests, prefer Vitest for this project.
-
-To run a single test (once configured):
+> **Note**: No test framework is configured. When adding tests, use **Vitest**.
 
 ```bash
-npx vitest run src/path/to/test.spec.ts
+npx vitest run path/to/test.spec.ts   # Run single test file
+npx vitest run                        # Run all tests
+npx vitest --watch                    # Watch mode
 ```
 
 ---
@@ -78,14 +73,22 @@ npx vitest run src/path/to/test.spec.ts
 ### TypeScript
 
 - Use **strict TypeScript** - avoid `any`, use explicit types
-- Prefer **type imports** for Next.js types: `import type { Metadata } from "next"`
+- Prefer **type imports** for Next.js types:
+  ```typescript
+  import type { Metadata } from "next";
+  import type { ReactNode } from "react";
+  ```
 - Use **interface** for object shapes, **type** for unions/intersections
-- Avoid non-null assertions (`!`) - handle null explicitly
+- Avoid non-null assertions (`!`) - handle null/undefined explicitly
+- Enable strict null checks behavior
 
 ```typescript
 // Good
-export default function Home() { ... }
-export const metadata: Metadata = { ... }
+interface User {
+  id: string;
+  name: string;
+  email?: string;
+}
 
 // Avoid
 const value: any = getValue();
@@ -93,45 +96,61 @@ const value: any = getValue();
 
 ### Imports
 
-- **Absolute imports** via `@/*` alias (e.g., `@/components/Header`)
-- Group imports: external packages → internal modules → relative imports
-- Use ES modules with `import`/`export`
+- Use **absolute imports** via `@/*` alias (e.g., `@/components/Header`)
+- Group imports in order:
+  1. Node.js built-ins
+  2. External packages (next, react)
+  3. Internal modules (`@/*` aliases)
+  4. Relative imports
 
 ```typescript
 import Image from "next/image";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { Button } from "@/components/Button";
 import "./globals.css";
 ```
 
 ### File Naming
 
-- Components: `PascalCase.tsx` (e.g., `UserProfile.tsx`)
-- Utilities/hooks: `camelCase.ts` (e.g., `useAuth.ts`)
-- Config files: `kebab-case.*` (e.g., `next.config.ts`)
-- App Router files: `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`
+| Type                | Convention         | Example                    |
+| ------------------- | ------------------ | -------------------------- |
+| Components          | PascalCase.tsx     | `UserProfile.tsx`          |
+| Utilities/hooks     | camelCase.ts       | `useAuth.ts`, `format.ts`  |
+| Config files        | kebab-case.*       | `next.config.ts`           |
+| App Router pages    | page.tsx           | `app/page.tsx`             |
+| App Router layouts  | layout.tsx         | `app/layout.tsx`           |
+| App Router errors   | error.tsx          | `app/error.tsx`            |
 
 ### Component Structure
 
 - Use **default exports** for page components
-- Prefer **Server Components** (no "use client" unless necessary)
-- Extract client components to separate files with `"use client"` directive
+- Prefer **Server Components** by default (no "use client" unless necessary)
+- Extract client components to separate files
 
 ```typescript
-// Server Component (default)
-export default function Home() { ... }
+// Server Component (default - preferred)
+export default function Home() {
+  return <h1>Hello</h1>;
+}
 
-// Client Component
+// Client Component (when hooks/interactivity needed)
 "use client";
-export function Counter() { ... }
+export function Counter() {
+  const [count, setCount] = useState(0);
+  return <button onClick={() => setCount(c => c + 1)}>{count}</button>;
+}
 ```
 
 ### Styling (Tailwind CSS v4)
 
 - Use Tailwind utility classes in JSX
 - Dark mode via `dark:` prefix
-- Use `@import "tailwindcss"` in CSS files
-- Define theme variables in `:root` and `@theme inline`
+- CSS imports use `@import "tailwindcss"`:
+  ```css
+  @import "tailwindcss";
+  ```
+- Theme variables in `:root` and `@theme inline`
 
 ```tsx
 <div className="flex items-center justify-center dark:bg-black">
@@ -150,6 +169,7 @@ try {
   const data = await fetchData();
   return <Content data={data} />;
 } catch (error) {
+  console.error("Fetch failed:", error);
   return <ErrorFallback error={error} />;
 }
 ```
@@ -164,7 +184,7 @@ Configured in `tsconfig.json`:
 }
 ```
 
-Use `@/` to reference from root:
+Usage:
 
 ```typescript
 import { Button } from "@/components/Button";
@@ -175,14 +195,44 @@ import styles from "@/styles/globals.css";
 
 ## Code Review Checklist
 
-Before submitting changes:
+Before marking work complete:
 
-- [ ] Run `npm run lint` - no ESLint errors
-- [ ] Run `npm run build` - production build succeeds
-- [ ] TypeScript compiles without errors (`npx tsc --noEmit`)
-- [ ] Components are properly typed
-- [ ] No commented-out code or TODO comments (unless addressing a TODO)
+- [ ] `npm run lint` - no ESLint errors
+- [ ] `npm run build` - production build succeeds
+- [ ] `npx tsc --noEmit` - TypeScript compiles without errors
+- [ ] Components are properly typed (no implicit `any`)
+- [ ] No commented-out code or leftover debug statements
 - [ ] Dark mode styling works if applicable
+- [ ] Server/Client component boundaries are correct
+
+---
+
+## UI Development Workflow
+
+### Mock-First Strategy
+
+For all UI features, **create mockups/screenshot previews before implementation**:
+
+1. **Create Mock** → Build interactive HTML/CSS mockup of the UI
+2. **Save Screenshot** → Take screenshot, save to `./screenshots/<feature>-<variant>.png`
+3. **User Review** → Show screenshots, get user approval
+4. **Implement** → Only after approval, implement the actual component
+
+### Screenshot Storage
+
+- Location: `./screenshots/`
+- Naming: `<feature>-<variant>.png` (e.g., `inventory-list.png`, `add-item-modal.png`)
+- Format: PNG screenshots of UI mockups or implemented features
+
+### Mock Tools
+
+Use static HTML/CSS or simple React for mocks:
+```bash
+# Start local server for mock viewing
+npx serve ./screenshots
+# Or use Python
+python3 -m http.server 8000 -d ./screenshots
+```
 
 ---
 
@@ -190,17 +240,15 @@ Before submitting changes:
 
 ### App Router Conventions
 
-| File              | Purpose                   |
-| ----------------- | ------------------------- |
-| `app/layout.tsx`  | Root layout with metadata |
-| `app/page.tsx`    | Home page                 |
-| `app/globals.css` | Global styles             |
-| `app/error.tsx`   | Error boundary            |
-| `app/loading.tsx` | Loading state             |
+| File           | Purpose                    |
+| -------------- | -------------------------- |
+| layout.tsx     | Root layout with fonts/metadata |
+| page.tsx       | Route page                 |
+| error.tsx      | Error boundary             |
+| loading.tsx    | Loading state (Suspense)   |
+| not-found.tsx  | 404 page                   |
 
 ### Font Loading
-
-Use `next/font/google` for optimized fonts:
 
 ```typescript
 import { Geist } from "next/font/google";
@@ -208,8 +256,6 @@ const geistSans = Geist({ subsets: ["latin"] });
 ```
 
 ### Image Optimization
-
-Use `next/image` for automatic optimization:
 
 ```typescript
 import Image from "next/image";

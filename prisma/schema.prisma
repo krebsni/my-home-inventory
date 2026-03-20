@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String
+  parentId  String?
+  icon      String?
+  createdAt DateTime @default(now())
+
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryHierarchy")
+  products Product[]
+
+  @@index([parentId])
+}
+
+model Product {
+  id                   String   @id @default(cuid())
+  name                 String
+  categoryId            String
+  brand                String?
+  defaultUnit           String   @default("pcs")
+  defaultShelfLifeDays Int?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  category      Category       @relation(fields: [categoryId], references: [id])
+  inventoryItems InventoryItem[]
+  receiptItems  ReceiptItem[]
+  priceHistory  PriceHistory[]
+  recipeIngredients RecipeIngredient[]
+  shoppingSuggestions ShoppingSuggestion[]
+
+  @@index([categoryId])
+  @@index([name])
+}
+
+model InventoryItem {
+  id            String      @id @default(cuid())
+  productId     String
+  quantity      Float
+  unit          String
+  purchaseDate  DateTime    @default(now())
+  expiryDate    DateTime?
+  purchasePrice Float?
+  status        ItemStatus  @default(IN_STOCK)
+  notes         String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  product    Product         @relation(fields: [productId], references: [id])
+  movements  StockMovement[]
+
+  @@index([productId])
+  @@index([status])
+  @@index([expiryDate])
+}
+
+enum ItemStatus {
+  IN_STOCK
+  LOW
+  EXPIRED
+  OUT_OF_STOCK
+}
+
+model Receipt {
+  id           String    @id @default(cuid())
+  imageUrl     String
+  uploadDate   DateTime  @default(now())
+  purchaseDate DateTime?
+  storeName    String?
+  totalAmount  Float?
+  parsedAt     DateTime?
+  rawText      String?
+  createdAt    DateTime  @default(now())
+
+  items ReceiptItem[]
+
+  @@index([uploadDate])
+}
+
+model ReceiptItem {
+  id                     String   @id @default(cuid())
+  receiptId              String
+  productId              String?
+  rawText                String
+  quantity               Float?
+  unit                   String?
+  price                  Float?
+  estimatedShelfLifeDays Int?
+  createdAt              DateTime @default(now())
+
+  receipt Receipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id])
+
+  @@index([receiptId])
+  @@index([productId])
+}
+
+model StockMovement {
+  id              String        @id @default(cuid())
+  inventoryItemId String
+  type            MovementType
+  quantity        Float
+  date            DateTime      @default(now())
+  notes           String?
+  createdAt       DateTime      @default(now())
+
+  inventoryItem InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+
+  @@index([inventoryItemId])
+  @@index([type])
+  @@index([date])
+}
+
+enum MovementType {
+  ADDED
+  CONSUMED
+  EXPIRED
+  DISCARDED
+  ADJUSTED
+}
+
+model PriceHistory {
+  id         String   @id @default(cuid())
+  productId  String
+  price      Float
+  storeName  String?
+  date       DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([date])
+}
+
+model Recipe {
+  id            String    @id @default(cuid())
+  name          String
+  description   String?
+  instructions  String
+  servings      Int       @default(1)
+  lastCookedAt  DateTime?
+  createdAt     DateTime  @default(now())
+
+  ingredients RecipeIngredient[]
+
+  @@index([name])
+}
+
+model RecipeIngredient {
+  id         String   @id @default(cuid())
+  recipeId   String
+  productId  String?
+  rawText    String
+  quantity   Float?
+  unit       String?
+  isOptional Boolean  @default(false)
+
+  recipe  Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id])
+
+  @@index([recipeId])
+  @@index([productId])
+}
+
+model ShoppingSuggestion {
+  id        String   @id @default(cuid())
+  productId String
+  reason    String
+  priority  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([priority])
+}

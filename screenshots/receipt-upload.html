@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Inventory - Receipt Upload</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <!-- Header -->
+  <header class="bg-white shadow-sm sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <h1 class="text-xl font-bold text-gray-900">🏠 Home Inventory</h1>
+      <nav class="flex gap-2">
+        <a href="stock-list.html" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200">Stock</a>
+        <a href="receipt-upload.html" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium">Receipts</a>
+        <a href="settings.html" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 py-6">
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-gray-900">Receipt Scanner</h2>
+      <p class="text-gray-500 mt-1">Upload a receipt to automatically add items to your inventory</p>
+    </div>
+
+    <!-- Upload Area -->
+    <div class="bg-white rounded-2xl p-8 shadow-sm mb-6">
+      <div class="border-2 border-dashed border-gray-200 rounded-xl p-12 text-center hover:border-blue-400 hover:bg-blue-50/50 transition-colors cursor-pointer" id="upload-area">
+        <div class="text-5xl mb-4">📷</div>
+        <div class="text-lg font-medium text-gray-700 mb-2">Click to upload or drag and drop</div>
+        <div class="text-sm text-gray-400 mb-4">PNG, JPG up to 5MB</div>
+        <button class="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+          Choose File
+        </button>
+        <div class="mt-6 flex justify-center gap-8 text-sm text-gray-500">
+          <div class="flex items-center gap-2">
+            <span>📱</span> Use Camera
+          </div>
+          <div class="flex items-center gap-2">
+            <span>✏️</span> Manual Entry
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Receipts -->
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b">
+        <h3 class="font-semibold text-gray-900">Recent Receipts</h3>
+      </div>
+      <div class="divide-y">
+        <!-- Parsed Receipt -->
+        <div class="p-4 hover:bg-gray-50">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                <span class="text-2xl">✅</span>
+              </div>
+              <div>
+                <div class="font-medium text-gray-900">Supermarket ABC</div>
+                <div class="text-sm text-gray-400">March 15, 2026 • 12 items parsed</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-green-600 font-medium">€45.99</span>
+              <button class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+                Add to Inventory
+              </button>
+              <button class="px-3 py-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg">
+                View
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Pending Receipt -->
+        <div class="p-4 hover:bg-gray-50">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center">
+                <span class="text-2xl">⏳</span>
+              </div>
+              <div>
+                <div class="font-medium text-gray-900">Local Market</div>
+                <div class="text-sm text-gray-400">March 14, 2026 • Not parsed</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+                Parse Receipt
+              </button>
+              <button class="px-3 py-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg">
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Parsing in progress -->
+        <div class="p-4 bg-blue-50">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center animate-pulse">
+                <span class="text-2xl">🔄</span>
+              </div>
+              <div>
+                <div class="font-medium text-gray-900">Discount Store</div>
+                <div class="text-sm text-blue-600">Parsing receipt...</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+              <span class="text-sm text-gray-500">Processing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Parse Result Modal -->
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b flex items-center justify-between">
+        <h2 class="text-lg font-semibold">Parsed Receipt Items</h2>
+        <button class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+      </div>
+      <div class="p-6 overflow-y-auto flex-1">
+        <div class="mb-4 flex items-center justify-between text-sm text-gray-500">
+          <span>Check items to add to inventory:</span>
+          <span>12 items • €45.99 total</span>
+        </div>
+        <div class="space-y-3">
+          <!-- Item checked -->
+          <div class="flex items-center gap-4 p-3 bg-green-50 rounded-lg">
+            <input type="checkbox" checked class="w-5 h-5 rounded border-gray-300 text-blue-600">
+            <div class="flex-1">
+              <div class="font-medium text-gray-900">Whole Milk 1L</div>
+              <div class="text-sm text-gray-400">qty: 2 • €1.99 each</div>
+            </div>
+            <div class="text-green-600 font-medium">€3.98</div>
+            <div class="text-xs text-gray-400">🗓️ 7 days</div>
+          </div>
+          <!-- Item checked -->
+          <div class="flex items-center gap-4 p-3 bg-green-50 rounded-lg">
+            <input type="checkbox" checked class="w-5 h-5 rounded border-gray-300 text-blue-600">
+            <div class="flex-1">
+              <div class="font-medium text-gray-900">Sourdough Bread</div>
+              <div class="text-sm text-gray-400">qty: 1 • €3.49</div>
+            </div>
+            <div class="text-green-600 font-medium">€3.49</div>
+            <div class="text-xs text-gray-400">🗓️ 5 days</div>
+          </div>
+          <!-- Item unchecked -->
+          <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-lg opacity-60">
+            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-blue-600">
+            <div class="flex-1">
+              <div class="font-medium text-gray-900">Paper Towels 6-pack</div>
+              <div class="text-sm text-gray-400">qty: 1 • €4.99</div>
+            </div>
+            <div class="text-gray-400 font-medium">€4.99</div>
+            <div class="text-xs text-gray-400">Non-food item</div>
+          </div>
+          <!-- Unmatched item (warning) -->
+          <div class="flex items-center gap-4 p-3 bg-amber-50 rounded-lg">
+            <input type="checkbox" checked class="w-5 h-5 rounded border-gray-300 text-blue-600">
+            <div class="flex-1">
+              <div class="font-medium text-gray-900">Organic Yogurt (NEW)</div>
+              <div class="text-sm text-amber-600">Not in catalog - will be added</div>
+            </div>
+            <div class="text-amber-600 font-medium">€2.99</div>
+            <div class="text-xs text-gray-400">🗓️ 14 days</div>
+          </div>
+          <!-- More items -->
+          <div class="flex items-center gap-4 p-3 bg-green-50 rounded-lg">
+            <input type="checkbox" checked class="w-5 h-5 rounded border-gray-300 text-blue-600">
+            <div class="flex-1">
+              <div class="font-medium text-gray-900">Free Range Eggs 10pk</div>
+              <div class="text-sm text-gray-400">qty: 1 • €4.50</div>
+            </div>
+            <div class="text-green-600 font-medium">€4.50</div>
+            <div class="text-xs text-gray-400">🗓️ 21 days</div>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-gray-50 rounded-b-2xl flex gap-3 justify-between items-center">
+        <div class="text-sm text-gray-500">
+          <span class="font-medium text-gray-900">11</span> items selected
+        </div>
+        <div class="flex gap-3">
+          <button class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-medium">Edit Items</button>
+          <button class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+            Add 11 Items to Stock
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
